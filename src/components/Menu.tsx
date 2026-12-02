@@ -95,6 +95,10 @@ export default function Menu() {
           <Smartphone className="w-[24px] h-[24px] stroke-[2]" />
         </LinkButton>
 
+        <a href={currentLanguage === "es" ? "/cartera/" : "/cartera/en/"} className="mt-[10px] p-2" title={currentLanguage === "es" ? "Cartera de seguros" : "Insurance portfolio"} aria-label={currentLanguage === "es" ? "Cartera de seguros" : "Insurance portfolio"}>
+          <NotebookTabs className="w-[24px] h-[24px]" />
+        </a>
+
         {/* Contacts button */}
         <LinkButton
           to="/contacts"
