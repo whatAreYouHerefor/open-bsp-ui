@@ -26,12 +26,20 @@ export * from "./types/database_types";
 // Supabase client (UI-only)
 //===================================
 
+// The checkout email is issued by the server, so its callback has no
+// browser-held PKCE verifier. Keep PKCE for all other sign-ins and resends.
+const isTeamsEmailCallback =
+  typeof window !== "undefined" &&
+  window.location.pathname === "/settings/organization/new" &&
+  new URLSearchParams(window.location.search).has("purchase") &&
+  new URLSearchParams(window.location.hash.slice(1)).has("access_token");
+
 export const supabase = createClient<Database>(
   import.meta.env.VITE_SUPABASE_URL!,
   import.meta.env.VITE_SUPABASE_ANON_KEY!,
   {
     auth: {
-      flowType: "pkce",
+      flowType: isTeamsEmailCallback ? "implicit" : "pkce",
       detectSessionInUrl: true,
     },
   },
