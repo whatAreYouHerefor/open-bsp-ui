@@ -19,6 +19,15 @@ function Login() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const { redirect } = Route.useSearch();
+  const [sendingLink, setSendingLink] = useState(false);
+  const setupUrl =
+    redirect && URL.canParse(redirect, window.location.origin)
+      ? new URL(redirect, window.location.origin)
+      : null;
+  const isTeamsSetup =
+    setupUrl?.origin === window.location.origin &&
+    setupUrl.pathname === "/settings/organization/new" &&
+    setupUrl.searchParams.has("purchase");
   const googleEnabled = import.meta.env.VITE_ENABLE_GOOGLE_LOGIN === "true";
   const githubEnabled = import.meta.env.VITE_ENABLE_GITHUB_LOGIN === "true";
 
@@ -31,6 +40,24 @@ function Login() {
         redirectTo: window.location.origin + (redirect || "/"),
       },
     });
+  }
+
+  async function resendTeamsLink() {
+    if (!isTeamsSetup || !setupUrl || !email) return;
+    setSendingLink(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: setupUrl.toString(),
+      },
+    });
+    setSendingLink(false);
+    setMessage(
+      error
+        ? t("No se pudo solicitar el enlace. Intenta de nuevo más tarde.")
+        : t("Revisa tu correo para abrir el enlace de acceso."),
+    );
   }
 
   async function handleLogInWithEmail(e?: React.FormEvent) {
@@ -105,6 +132,15 @@ function Login() {
             />
           </label>
 
+          {isTeamsSetup && (
+            <button
+              type="button"
+              disabled={!email || sendingLink}
+              onClick={resendTeamsLink}
+            >
+              {t("Enviar enlace de acceso")}
+            </button>
+          )}
           {message && (
             <div className="self-center text-destructive text-md">
               {message}
