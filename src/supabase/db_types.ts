@@ -1173,6 +1173,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_teams_purchase: {
+        Args: { p_session_id: string; p_name: string };
+        Returns: string;
+      };
       accept_invitation: { Args: { invitation_id: string }; Returns: string }
       agent_identity_and_role_unchanged: {
         Args: {
