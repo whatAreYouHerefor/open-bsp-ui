@@ -28,7 +28,11 @@ export const Route = createRootRoute({
       user = data?.session?.user ?? null;
     }
 
-    if (user && location.pathname.startsWith("/login")) {
+    if (
+      user &&
+      location.pathname.startsWith("/login") &&
+      !new URLSearchParams(location.searchStr).has("teamInvite")
+    ) {
       throw redirect({
         to: search.redirect || "/",
       });

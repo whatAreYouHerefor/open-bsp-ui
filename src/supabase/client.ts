@@ -30,8 +30,10 @@ export * from "./types/database_types";
 // browser-held PKCE verifier. Keep PKCE for all other sign-ins and resends.
 const isTeamsEmailCallback =
   typeof window !== "undefined" &&
-  window.location.pathname === "/settings/organization/new" &&
-  new URLSearchParams(window.location.search).has("purchase") &&
+  ((window.location.pathname === "/settings/organization/new" &&
+    new URLSearchParams(window.location.search).has("purchase")) ||
+    (window.location.pathname === "/login" &&
+      new URLSearchParams(window.location.search).has("teamInvite"))) &&
   new URLSearchParams(window.location.hash.slice(1)).has("access_token");
 
 export const supabase = createClient<Database>(

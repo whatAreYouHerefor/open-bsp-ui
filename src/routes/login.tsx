@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import TeamsInvitation from "@/components/TeamsInvitation";
 import { useState } from "react";
 import { supabase } from "@/supabase/client";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -7,8 +8,12 @@ import { GoogleOutlined, GithubOutlined } from "@ant-design/icons";
 type OAuthProvider = "google" | "github";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search): { redirect?: string; email?: string } => ({
+  validateSearch: (
+    search,
+  ): { redirect?: string; email?: string; teamInvite?: string } => ({
     redirect: (search.redirect as string) || undefined,
+    teamInvite:
+      typeof search.teamInvite === "string" ? search.teamInvite : undefined,
     email: (search.email as string) || undefined,
   }),
   component: Login,
@@ -18,7 +23,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const { redirect } = Route.useSearch();
+  const { redirect, teamInvite } = Route.useSearch();
   const [sendingLink, setSendingLink] = useState(false);
   const setupUrl =
     redirect && URL.canParse(redirect, window.location.origin)
@@ -75,6 +80,8 @@ function Login() {
       setPassword("");
     }
   }
+
+  if (teamInvite) return <TeamsInvitation invitationId={teamInvite} />;
 
   return (
     <div className="flex flex-col gap-9 justify-center items-center bg-background text-foreground h-dvh w-screen">

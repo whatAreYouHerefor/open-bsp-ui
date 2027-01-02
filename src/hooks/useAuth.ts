@@ -32,7 +32,15 @@ export function useAuth() {
       setUser(user);
 
       // Signed in
-      if (!loggedUser && user && event === "SIGNED_IN") {
+      if (
+        !loggedUser &&
+        user &&
+        event === "SIGNED_IN" &&
+        !(
+          window.location.pathname === "/login" &&
+          new URLSearchParams(window.location.search).has("teamInvite")
+        )
+      ) {
         void navigate({
           to: redirect || "/",
         });
